@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบจัดการปิ่นโต - คุณเรเชล</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Prompt', 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .fade-in {
+            animation: fadeIn 0.2s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased pb-16">
+
+    <!-- Top Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+                    <i data-lucide="utensils" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg text-slate-900 leading-tight">ระบบปิ่นโตรายเดือน</h1>
+                    <p class="text-xs text-slate-500">บัญชีลูกค้า: คุณเรเชล</p>
+                </div>
+            </div>
+            <button onclick="resetToDefaultData()" class="text-xs text-slate-500 hover:text-emerald-600 flex items-center gap-1.5 px-3 py-2 rounded-lg hover:bg-slate-100 transition cursor-pointer" title="รีเซ็ตกลับเป็นข้อมูลตั้งต้น">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <span class="hidden sm:inline">รีเซ็ตข้อมูลตั้งต้น</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+
+        <!-- Customer Profile & Summary Card -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-5 sm:p-6 bg-gradient-to-br from-emerald-600 to-teal-700 text-white">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-2xl font-bold border border-white/30">
+                            ร
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h2 class="text-2xl font-bold">คุณเรเชล</h2>
+                                <span class="text-xs bg-white/20 px-2.5 py-0.5 rounded-full font-medium">ลูกค้าประจำ</span>
+                            </div>
+                            <p class="text-emerald-100 text-sm mt-0.5">สรุปยอดเงินโอนล่วงหน้า & ค่าปิ่นโตรายวัน</p>
+                        </div>
+                    </div>
+                    <div class="bg-black/20 backdrop-blur-sm rounded-xl px-4 py-3 border border-white/15 text-right">
+                        <p class="text-xs text-emerald-100 font-medium">ยอดเงินคงเหลือสุทธิ</p>
+                        <p id="summary-balance" class="text-3xl font-bold tracking-tight mt-0.5">฿0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Financial Metrics Grid -->
+            <div class="grid grid-cols-2 divide-x divide-slate-100 bg-slate-50/70 border-b border-slate-200">
+                <div class="p-4 sm:px-6">
+                    <p class="text-xs text-slate-500 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        ยอดโอนสะสมทั้งหมด
+                    </p>
+                    <p id="summary-deposits" class="text-lg sm:text-xl font-bold text-emerald-600 mt-1">฿0</p>
+                </div>
+                <div class="p-4 sm:px-6">
+                    <p class="text-xs text-slate-500 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                        ค่าปิ่นโตสะสมทั้งหมด
+                    </p>
+                    <p id="summary-expenses" class="text-lg sm:text-xl font-bold text-rose-600 mt-1">฿0</p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white">
+                <button onclick="openAddOrderModal()" class="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-medium py-3 px-4 rounded-xl shadow-sm transition cursor-pointer">
+                    <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                    <span>ส่งปิ่นโต / เพิ่มรายการ</span>
+                </button>
+                <button onclick="openDepositModal()" class="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-medium py-3 px-4 rounded-xl shadow-sm transition cursor-pointer">
+                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                    <span>เติมเงิน / รับโอน</span>
+                </button>
+                <button onclick="openReportModal()" class="flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-900 active:scale-[0.99] text-white font-medium py-3 px-4 rounded-xl shadow-sm transition cursor-pointer">
+                    <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                    <span>สร้างข้อความแจ้งลูกค้า</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Low Balance Alert Banner (Dynamic) -->
+        <div id="balance-alert" class="hidden rounded-xl p-4 border flex items-start gap-3 fade-in">
+            <i id="balance-alert-icon" data-lucide="alert-triangle" class="w-5 h-5 shrink-0 mt-0.5"></i>
+            <div class="text-sm">
+                <p id="balance-alert-title" class="font-semibold"></p>
+                <p id="balance-alert-desc" class="mt-0.5 opacity-90"></p>
+            </div>
+        </div>
+
+        <!-- Transaction History Section -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-4 sm:p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h3 class="font-bold text-lg text-slate-900">ประวัติรายการทั้งหมด</h3>
+                    <p class="text-xs text-slate-500">เรียงตามลำดับวันที่ (กดปุ่มดินสอเพื่อแก้ไขรายการย้อนหลังได้)</p>
+                </div>
+                <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl self-start sm:self-auto">
+                    <button onclick="setFilter('all')" id="filter-all" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-800 shadow-sm transition cursor-pointer">ทั้งหมด</button>
+                    <button onclick="setFilter('order')" id="filter-order" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer">ค่าอาหาร</button>
+                    <button onclick="setFilter('deposit')" id="filter-deposit" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer">ยอดรับโอน</button>
+                </div>
+            </div>
+
+            <!-- Timeline List -->
+            <div id="transaction-list" class="divide-y divide-slate-100">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== MODAL 1: ADD / EDIT ORDER ==================== -->
+    <div id="order-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden my-auto fade-in">
+            <div class="px-6 py-4 bg-emerald-600 text-white flex items-center justify-between">
+                <h3 id="order-modal-title" class="font-bold text-lg flex items-center gap-2">
+                    <i data-lucide="utensils" class="w-5 h-5"></i>
+                    <span>บันทึกรายการส่งปิ่นโต</span>
+                </h3>
+                <button onclick="closeModal('order-modal')" class="p-1.5 rounded-lg hover:bg-white/20 transition cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="order-form" onsubmit="handleSaveOrder(event)" class="p-6 space-y-5">
+                <input type="hidden" id="edit-order-id" value="">
+
+                <!-- Date Picker -->
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">วันที่จัดส่ง</label>
+                    <input type="date" id="order-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-slate-800">
+                </div>
+
+                <!-- Food Items Container -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="block text-sm font-medium text-slate-700">รายการอาหาร</label>
+                        <span class="text-xs text-slate-400">กรอกชื่อเมนู จำนวน และราคาต่อหน่วย</span>
+                    </div>
+                    <div id="order-items-container" class="space-y-3 max-h-[45vh] overflow-y-auto pr-1">
+                        <!-- Dynamic item rows inserted here -->
+                    </div>
+                    <button type="button" onclick="addOrderItemRow()" class="mt-3 w-full py-2.5 px-4 rounded-xl border-2 border-dashed border-emerald-300 text-emerald-700 hover:bg-emerald-50 font-medium text-sm flex items-center justify-center gap-1.5 transition cursor-pointer">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>เพิ่มรายการอาหารอีก</span>
+                    </button>
+                </div>
+
+                <!-- Note -->
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">หมายเหตุ (ถ้ามี)</label>
+                    <input type="text" id="order-note" placeholder="เช่น ส่งช่วงเช้า, เพิ่มข้าวเปล่า..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm">
+                </div>
+
+                <!-- Live Total Preview -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex items-center justify-between">
+                    <span class="text-sm font-medium text-slate-600">ยอดรวมค่าอาหารมื้อนี้:</span>
+                    <span id="order-total-preview" class="text-2xl font-bold text-rose-600">฿0</span>
+                </div>
+
+                <!-- Buttons -->
+                <div class="flex items-center gap-3 pt-2">
+                    <button type="button" onclick="closeModal('order-modal')" class="flex-1 py-3 px-4 rounded-xl border border-slate-300 text-slate-700 font-medium hover:bg-slate-50 transition cursor-pointer">ยกเลิก</button>
+                    <button type="submit" class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-sm transition cursor-pointer">บันทึกรายการ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: ADD / EDIT DEPOSIT ==================== -->
+    <div id="deposit-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden fade-in">
+            <div class="px-6 py-4 bg-blue-600 text-white flex items-center justify-between">
+                <h3 id="deposit-modal-title" class="font-bold text-lg flex items-center gap-2">
+                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                    <span>บันทึกยอดรับโอนเงิน</span>
+                </h3>
+                <button onclick="closeModal('deposit-modal')" class="p-1.5 rounded-lg hover:bg-white/20 transition cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="deposit-form" onsubmit="handleSaveDeposit(event)" class="p-6 space-y-4">
+                <input type="hidden" id="edit-deposit-id" value="">
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">วันที่รับโอน</label>
+                    <input type="date" id="deposit-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">จำนวนเงินที่โอน (บาท)</label>
+                    <input type="number" id="deposit-amount" min="1" step="any" required placeholder="เช่น 1800" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-xl font-bold text-blue-600">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">รายละเอียด / หมายเหตุ</label>
+                    <input type="text" id="deposit-note" placeholder="เช่น โอนเติมค่าปิ่นโต" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm">
+                </div>
+
+                <div class="flex items-center gap-3 pt-3">
+                    <button type="button" onclick="closeModal('deposit-modal')" class="flex-1 py-3 px-4 rounded-xl border border-slate-300 text-slate-700 font-medium hover:bg-slate-50 transition cursor-pointer">ยกเลิก</button>
+                    <button type="submit" class="flex-1 py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium shadow-sm transition cursor-pointer">บันทึกยอดโอน</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 3: REPORT & TABLE GENERATOR ==================== -->
+    <div id="report-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-xl max-w-3xl w-full overflow-hidden my-auto fade-in">
+            <div class="px-6 py-4 bg-slate-800 text-white flex items-center justify-between">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <i data-lucide="file-spreadsheet" class="w-5 h-5 text-emerald-400"></i>
+                    <span>สรุปรายงานแจ้งคุณเรเชล</span>
+                </h3>
+                <button onclick="closeModal('report-modal')" class="p-1.5 rounded-lg hover:bg-white/20 transition cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-5">
+                <!-- Mode Selection Controls -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                    <label class="block text-sm font-semibold text-slate-800">เลือกรูปแบบการแจ้งยอด:</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="flex items-start gap-3 p-3 rounded-xl border bg-white cursor-pointer hover:border-emerald-500 transition" id="mode-all-label">
+                            <input type="radio" name="report-mode" value="all" checked onchange="renderReport()" class="mt-1 accent-emerald-600">
+                            <div>
+                                <p class="font-semibold text-sm text-slate-900">1. แจ้งทั้งหมดตั้งแต่เริ่มต้น</p>
+                                <p class="text-xs text-slate-500 mt-0.5">แสดงทุกรายการรับโอนและค่าอาหารตั้งแต่วันแรก</p>
+                            </div>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 rounded-xl border bg-white cursor-pointer hover:border-emerald-500 transition" id="mode-daily-label">
+                            <input type="radio" name="report-mode" value="daily" onchange="renderReport()" class="mt-1 accent-emerald-600">
+                            <div>
+                                <p class="font-semibold text-sm text-slate-900">2. ยอดยกมา + หักเฉพาะวัน</p>
+                                <p class="text-xs text-slate-500 mt-0.5">แสดงยอดเงินยกมาสะสม หักกับรายการของวันที่เลือก</p>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- Date selector for Daily mode -->
+                    <div id="daily-date-selector-box" class="hidden pt-2 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <label class="text-xs font-medium text-slate-700">เลือกวันที่ต้องการแจ้งรายการ:</label>
+                        <select id="report-target-date" onchange="renderReport()" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Visual Table Preview (For Screenshot) -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">ตารางสรุปรายการ (สามารถแคปภาพส่งลูกค้าได้)</span>
+                        <span id="report-badge" class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-medium">บัญชีคุณเรเชล</span>
+                    </div>
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl shadow-xs">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-800 text-white text-xs">
+                                    <th class="py-3 px-3.5 font-semibold whitespace-nowrap">วันที่</th>
+                                    <th class="py-3 px-3.5 font-semibold">รายการ</th>
+                                    <th class="py-3 px-3.5 font-semibold text-right whitespace-nowrap">รับโอน (+)</th>
+                                    <th class="py-3 px-3.5 font-semibold text-right whitespace-nowrap">ค่าอาหาร (-)</th>
+                                    <th class="py-3 px-3.5 font-semibold text-right whitespace-nowrap">คงเหลือ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="report-table-body" class="divide-y divide-slate-200 bg-white">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                            <tfoot id="report-table-foot" class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300">
+                                <!-- Populated dynamically -->
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Text Preview for LINE Copy -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">ข้อความสำหรับคัดลอกส่ง LINE / แชท</label>
+                    <textarea id="report-text-output" rows="6" readonly class="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-mono text-slate-700 focus:outline-none"></textarea>
+                </div>
+
+                <!-- Copy Button -->
+                <div class="flex items-center justify-end gap-3">
+                    <button onclick="closeModal('report-modal')" class="py-2.5 px-5 rounded-xl border border-slate-300 text-slate-700 font-medium hover:bg-slate-50 transition cursor-pointer">ปิดหน้าต่าง</button>
+                    <button onclick="copyReportText()" class="py-2.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-sm flex items-center gap-2 transition cursor-pointer">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        <span>คัดลอกข้อความส่ง LINE</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-5 py-3 rounded-full shadow-lg text-sm font-medium flex items-center gap-2.5 z-50 transition-all duration-300 opacity-0 pointer-events-none translate-y-4">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-message">ดำเนินการเรียบร้อย</span>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 text-center fade-in">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="trash-2" class="w-6 h-6"></i>
+            </div>
+            <h4 id="confirm-title" class="font-bold text-lg text-slate-900">ยืนยันการลบรายการ?</h4>
+            <p id="confirm-desc" class="text-sm text-slate-500 mt-1">รายการนี้จะถูกลบออกและคำนวณยอดคงเหลือใหม่ทันที</p>
+            <div class="flex items-center gap-3 mt-6">
+                <button onclick="closeModal('confirm-modal')" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 font-medium hover:bg-slate-50 transition cursor-pointer">ยกเลิก</button>
+                <button id="confirm-yes-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-medium transition cursor-pointer">ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. INITIAL DATA (ข้อมูลตั้งต้นของคุณเรเชล)
+        // พ.ศ. 2569 = ค.ศ. 2026
+        // ==========================================
+        const STORAGE_KEY = 'rachel_tiffin_transactions_v2';
+
+        const DEFAULT_TRANSACTIONS = [
+            {
+                id: 'tx-1',
+                type: 'deposit',
+                date: '2026-11-30',
+                amount: 600,
+                note: 'ยอดโอนล่วงหน้า (30 พ.ย. 69)'
+            },
+            {
+                id: 'tx-2',
+                type: 'order',
+                date: '2026-11-30',
+                items: [
+                    { name: 'ข้าวต้มหมูสับกุ้ง', qty: 1, price: 100 }
+                ],
+                note: ''
+            },
+            {
+                id: 'tx-3',
+                type: 'order',
+                date: '2026-12-01',
+                items: [
+                    { name: 'ข้าวต้มหมูสับกุ้ง', qty: 1, price: 100 },
+                    { name: 'กะเพรากุ้งหมึก', qty: 1, price: 100 }
+                ],
+                note: ''
+            },
+            {
+                id: 'tx-4',
+                type: 'deposit',
+                date: '2026-12-02',
+                amount: 1800,
+                note: 'ยอดโอนเพิ่มเติม (2 ธ.ค. 69)'
+            },
+            {
+                id: 'tx-5',
+                type: 'order',
+                date: '2026-12-02',
+                items: [
+                    { name: 'ต้มจืดเต้าหู้หมูสับ', qty: 1, price: 100 }
+                ],
+                note: ''
+            },
+            {
+                id: 'tx-6',
+                type: 'order',
+                date: '2026-12-03',
+                items: [
+                    { name: 'ต้มยำกุ้งปลาหมึกน้ำข้น', qty: 1, price: 100 }
+                ],
+                note: ''
+            },
+            {
+                id: 'tx-7',
+                type: 'order',
+                date: '2026-12-04',
+                items: [
+                    { name: 'ต้มยำกุ้งปลาหมึกน้ำใส', qty: 1, price: 100 },
+                    { name: 'คะน้ากุ้ง', qty: 1, price: 100 }
+                ],
+                note: ''
+            }
+        ];
+
+        let transactions = [];
+        let currentFilter = 'all';
+
+        // ==========================================
+        // 2. HELPER FUNCTIONS (วันที่ & ตัวเลข)
+        // ==========================================
+        const THAI_MONTHS = [
+            'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
+            'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'
+        ];
+
+        function formatThaiDate(isoDateStr) {
+            if (!isoDateStr) return '-';
+            const [y, m, d] = isoDateStr.split('-').map(Number);
+            const thaiYearShort = (y + 543).toString().slice(-2);
+            return `${d} ${THAI_MONTHS[m - 1]} ${thaiYearShort}`;
+        }
+
+        function formatCurrency(num) {
+            return Number(num).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+        }
+
+        function getTodayISO() {
+            const now = new Date();
+            const offset = now.getTimezoneOffset() * 60000;
+            return new Date(now - offset).toISOString().split('T')[0];
+        }
+
+        function getTransactionAmount(tx) {
+            if (tx.type === 'deposit') {
+                return Number(tx.amount) || 0;
+            }
+            return (tx.items || []).reduce((sum, item) => sum + ((Number(item.qty) || 0) * (Number(item.price) || 0)), 0);
+        }
+
+        // เรียงตามวันที่จากเก่าไปใหม่ (ถ้าวันเดียวกัน ให้ยอดรับโอนขึ้นก่อนค่าอาหาร)
+        function getSortedTransactions() {
+            return [...transactions].sort((a, b) => {
+                if (a.date !== b.date) {
+                    return a.date.localeCompare(b.date);
+                }
+                if (a.type !== b.type) {
+                    return a.type === 'deposit' ? -1 : 1;
+                }
+                return a.id.localeCompare(b.id);
+            });
+        }
+
+        // ==========================================
+        // 3. STORAGE & INITIALIZATION
+        // ==========================================
+        function loadData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    transactions = JSON.parse(saved);
+                } else {
+                    transactions = JSON.parse(JSON.stringify(DEFAULT_TRANSACTIONS));
+                    saveData();
+                }
+            } catch (e) {
+                transactions = JSON.parse(JSON.stringify(DEFAULT_TRANSACTIONS));
+            }
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+            } catch (e) {
+                console.error('Save error:', e);
+            }
+        }
+
+        function resetToDefaultData() {
+            showConfirm(
+                'รีเซ็ตเป็นข้อมูลตั้งต้น?',
+                'ข้อมูลทั้งหมดจะถูกคืนค่าเป็นรายการวันที่ 30 พ.ย. - 4 ธ.ค. 69 ตามที่ระบุไว้',
+                () => {
+                    transactions = JSON.parse(JSON.stringify(DEFAULT_TRANSACTIONS));
+                    saveData();
+                    renderAll();
+                    showToast('คืนค่าข้อมูลตั้งต้นเรียบร้อยแล้ว');
+                }
+            );
+        }
+
+        // ==========================================
+        // 4. MAIN UI RENDERING
+        // ==========================================
+        function renderAll() {
+            const sorted = getSortedTransactions();
+
+            let totalDeposits = 0;
+            let totalExpenses = 0;
+
+            const enriched = sorted.map(tx => {
+                const amt = getTransactionAmount(tx);
+                if (tx.type === 'deposit') {
+                    totalDeposits += amt;
+                } else {
+                    totalExpenses += amt;
+                }
+                return {
+                    ...tx,
+                    computedAmount: amt,
+                    runningBalance: totalDeposits - totalExpenses
+                };
+            });
+
+            const netBalance = totalDeposits - totalExpenses;
+
+            // Update Summary Header
+            document.getElementById('summary-deposits').textContent = `฿${formatCurrency(totalDeposits)}`;
+            document.getElementById('summary-expenses').textContent = `฿${formatCurrency(totalExpenses)}`;
+
+            const balanceEl = document.getElementById('summary-balance');
+            balanceEl.textContent = `${netBalance < 0 ? '-' : ''}฿${formatCurrency(Math.abs(netBalance))}`;
+
+            // Alert Banner Logic
+            const alertBox = document.getElementById('balance-alert');
+            const alertTitle = document.getElementById('balance-alert-title');
+            const alertDesc = document.getElementById('balance-alert-desc');
+
+            if (netBalance < 0) {
+                alertBox.className = 'rounded-xl p-4 border flex items-start gap-3 fade-in bg-rose-50 border-rose-200 text-rose-800';
+                alertTitle.textContent = `ยอดเงินติดลบ ฿${formatCurrency(Math.abs(netBalance))}`;
+                alertDesc.textContent = 'คุณเรเชลมียอดค่าอาหารเกินเงินที่โอนไว้ กรุณาแจ้งสรุปยอดเพื่อขอรับโอนเพิ่มเติม';
+                alertBox.classList.remove('hidden');
+            } else if (netBalance <= 200) {
+                alertBox.className = 'rounded-xl p-4 border flex items-start gap-3 fade-in bg-amber-50 border-amber-200 text-amber-800';
+                alertTitle.textContent = `ยอดเงินคงเหลือใกล้หมด (เหลือ ฿${formatCurrency(netBalance)})`;
+                alertDesc.textContent = 'สามารถส่งสรุปยอดให้คุณเรเชลล่วงหน้าได้';
+                alertBox.classList.remove('hidden');
+            } else {
+                alertBox.classList.add('hidden');
+            }
+
+            // Render Transaction History List (แสดงล่าสุดอยู่บนสุด)
+            const listContainer = document.getElementById('transaction-list');
+            const filtered = [...enriched].reverse().filter(tx => {
+                if (currentFilter === 'all') return true;
+                return tx.type === currentFilter;
+            });
+
+            if (filtered.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="p-10 text-center text-slate-400">
+                        <p class="text-sm">ยังไม่มีรายการในหมวดหมู่นี้</p>
+                    </div>
+                `;
+            } else {
+                listContainer.innerHTML = filtered.map(tx => {
+                    const isDeposit = tx.type === 'deposit';
+                    const thaiDate = formatThaiDate(tx.date);
+
+                    if (isDeposit) {
+                        return `
+                            <div class="p-4 sm:px-6 hover:bg-slate-50/80 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="flex items-start gap-3.5">
+                                    <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 mt-0.5">
+                                        <i data-lucide="arrow-down-left" class="w-5 h-5"></i>
+                                    </div>
+                                    <div>
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700">${thaiDate}</span>
+                                            <span class="font-semibold text-slate-900">รับโอนเงินเข้าบัญชี</span>
+                                        </div>
+                                        ${tx.note ? `<p class="text-xs text-slate-500 mt-1">${escapeHtml(tx.note)}</p>` : ''}
+                                        <p class="text-xs text-slate-400 mt-1">คงเหลือหลังรายการนี้: <span class="font-medium text-slate-600">฿${formatCurrency(tx.runningBalance)}</span></p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between sm:justify-end gap-4 pl-13 sm:pl-0">
+                                    <span class="font-bold text-lg text-blue-600">+฿${formatCurrency(tx.computedAmount)}</span>
+                                    <div class="flex items-center gap-1">
+                                        <button onclick="openEditTransaction('${tx.id}')" class="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition cursor-pointer" title="แก้ไขรายการ">
+                                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                                        </button>
+                                        <button onclick="confirmDeleteTransaction('${tx.id}')" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer" title="ลบรายการ">
+                                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        const itemsHtml = tx.items.map(item => `
+                            <li class="text-sm text-slate-700 flex items-center justify-between gap-2">
+                                <span>• ${escapeHtml(item.name)} ${item.qty > 1 ? `<span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">x${item.qty}</span>` : ''}</span>
+                                <span class="text-slate-500 text-xs whitespace-nowrap">฿${formatCurrency(item.qty * item.price)}</span>
+                            </li>
+                        `).join('');
+
+                        return `
+                            <div class="p-4 sm:px-6 hover:bg-slate-50/80 transition flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                                <div class="flex items-start gap-3.5 flex-1">
+                                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+                                        <i data-lucide="utensils" class="w-5 h-5"></i>
+                                    </div>
+                                    <div class="flex-1 max-w-md">
+                                        <div class="flex items-center gap-2 flex-wrap mb-1.5">
+                                            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700">${thaiDate}</span>
+                                            <span class="font-semibold text-slate-900">รายการส่งปิ่นโต</span>
+                                        </div>
+                                        <ul class="space-y-1 bg-slate-50/90 p-2.5 rounded-xl border border-slate-100">
+                                            ${itemsHtml}
+                                        </ul>
+                                        ${tx.note ? `<p class="text-xs text-slate-500 mt-1.5">หมายเหตุ: ${escapeHtml(tx.note)}</p>` : ''}
+                                        <p class="text-xs text-slate-400 mt-1.5">คงเหลือหลังหักค่าอาหาร: <span class="font-medium ${tx.runningBalance < 0 ? 'text-rose-600' : 'text-slate-600'}">฿${formatCurrency(tx.runningBalance)}</span></p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between sm:justify-end gap-4 pl-13 sm:pl-0">
+                                    <span class="font-bold text-lg text-rose-600">-฿${formatCurrency(tx.computedAmount)}</span>
+                                    <div class="flex items-center gap-1">
+                                        <button onclick="openEditTransaction('${tx.id}')" class="p-2 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition cursor-pointer" title="แก้ไขรายการ">
+                                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                                        </button>
+                                        <button onclick="confirmDeleteTransaction('${tx.id}')" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer" title="ลบรายการ">
+                                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }).join('');
+            }
+
+            lucide.createIcons();
+        }
+
+        function setFilter(filterType) {
+            currentFilter = filterType;
+            ['all', 'order', 'deposit'].forEach(type => {
+                const btn = document.getElementById(`filter-${type}`);
+                if (type === filterType) {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-800 shadow-sm transition cursor-pointer';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer';
+                }
+            });
+            renderAll();
+        }
+
+        // ==========================================
+        // 5. ORDER MODAL (ADD & EDIT)
+        // ==========================================
+        function openAddOrderModal() {
+            document.getElementById('order-modal-title').innerHTML = `<i data-lucide="utensils" class="w-5 h-5"></i><span>บันทึกรายการส่งปิ่นโต</span>`;
+            document.getElementById('edit-order-id').value = '';
+            document.getElementById('order-date').value = getTodayISO();
+            document.getElementById('order-note').value = '';
+
+            const container = document.getElementById('order-items-container');
+            container.innerHTML = '';
+            addOrderItemRow('', 1, 100);
+
+            updateOrderTotalPreview();
+            openModal('order-modal');
+            lucide.createIcons();
+        }
+
+        function addOrderItemRow(name = '', qty = 1, price = '') {
+            const container = document.getElementById('order-items-container');
+            const rowId = 'row-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5);
+
+            const div = document.createElement('div');
+            div.id = rowId;
+            div.className = 'p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5 relative';
+            div.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-semibold text-slate-500">ชื่อเมนูอาหาร</span>
+                    <button type="button" onclick="removeOrderItemRow('${rowId}')" class="text-slate-400 hover:text-rose-600 p-1 rounded-lg hover:bg-rose-50 transition cursor-pointer" title="ลบรายการนี้">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <input type="text" placeholder="พิมพ์ชื่อรายการอาหาร เช่น ต้มยำกุ้ง..." value="${escapeHtml(name)}" required
+                    class="item-name-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                <div class="grid grid-cols-2 gap-3 pt-1">
+                    <div>
+                        <label class="block text-xs text-slate-500 mb-1">จำนวน (ชุด/กล่อง)</label>
+                        <input type="number" min="1" step="1" value="${qty}" required oninput="updateOrderTotalPreview()"
+                            class="item-qty-input w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-500 mb-1">ราคาต่อหน่วย (บาท)</label>
+                        <input type="number" min="0" step="any" placeholder="100" value="${price}" required oninput="updateOrderTotalPreview()"
+                            class="item-price-input w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                </div>
+            `;
+            container.appendChild(div);
+            lucide.createIcons();
+            updateOrderTotalPreview();
+        }
+
+        function removeOrderItemRow(rowId) {
+            const container = document.getElementById('order-items-container');
+            if (container.children.length <= 1) {
+                showToast('ต้องมีรายการอาหารอย่างน้อย 1 รายการ');
+                return;
+            }
+            const row = document.getElementById(rowId);
+            if (row) {
+                row.remove();
+                updateOrderTotalPreview();
+            }
+        }
+
+        function updateOrderTotalPreview() {
+            const rows = document.querySelectorAll('#order-items-container > div');
+            let total = 0;
+            rows.forEach(row => {
+                const qty = Number(row.querySelector('.item-qty-input')?.value) || 0;
+                const price = Number(row.querySelector('.item-price-input')?.value) || 0;
+                total += qty * price;
+            });
+            document.getElementById('order-total-preview').textContent = `฿${formatCurrency(total)}`;
+        }
+
+        function handleSaveOrder(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-order-id').value;
+            const date = document.getElementById('order-date').value;
+            const note = document.getElementById('order-note').value.trim();
+
+            const rows = document.querySelectorAll('#order-items-container > div');
+            const items = [];
+            rows.forEach(row => {
+                const name = row.querySelector('.item-name-input').value.trim();
+                const qty = Number(row.querySelector('.item-qty-input').value) || 1;
+                const price = Number(row.querySelector('.item-price-input').value) || 0;
+                if (name) {
+                    items.push({ name, qty, price });
+                }
+            });
+
+            if (items.length === 0) {
+                showToast('กรุณากรอกชื่อรายการอาหาร');
+                return;
+            }
+
+            if (editId) {
+                const idx = transactions.findIndex(t => t.id === editId);
+                if (idx !== -1) {
+                    transactions[idx] = { ...transactions[idx], date, items, note };
+                }
+                showToast('แก้ไขรายการอาหารเรียบร้อยแล้ว');
+            } else {
+                transactions.push({
+                    id: 'tx-' + Date.now(),
+                    type: 'order',
+                    date,
+                    items,
+                    note
+                });
+                showToast('บันทึกรายการส่งปิ่นโตเรียบร้อยแล้ว');
+            }
+
+            saveData();
+            closeModal('order-modal');
+            renderAll();
+        }
+
+        // ==========================================
+        // 6. DEPOSIT MODAL (ADD & EDIT)
+        // ==========================================
+        function openDepositModal() {
+            document.getElementById('deposit-modal-title').innerHTML = `<i data-lucide="wallet" class="w-5 h-5"></i><span>บันทึกยอดรับโอนเงิน</span>`;
+            document.getElementById('edit-deposit-id').value = '';
+            document.getElementById('deposit-date').value = getTodayISO();
+            document.getElementById('deposit-amount').value = '';
+            document.getElementById('deposit-note').value = '';
+            openModal('deposit-modal');
+            lucide.createIcons();
+        }
+
+        function handleSaveDeposit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-deposit-id').value;
+            const date = document.getElementById('deposit-date').value;
+            const amount = Number(document.getElementById('deposit-amount').value) || 0;
+            const note = document.getElementById('deposit-note').value.trim();
+
+            if (amount <= 0) {
+                showToast('กรุณาระบุจำนวนเงินให้ถูกต้อง');
+                return;
+            }
+
+            if (editId) {
+                const idx = transactions.findIndex(t => t.id === editId);
+                if (idx !== -1) {
+                    transactions[idx] = { ...transactions[idx], date, amount, note };
+                }
+                showToast('แก้ไขยอดรับโอนเรียบร้อยแล้ว');
+            } else {
+                transactions.push({
+                    id: 'tx-' + Date.now(),
+                    type: 'deposit',
+                    date,
+                    amount,
+                    note
+                });
+                showToast('บันทึกยอดรับโอนเรียบร้อยแล้ว');
+            }
+
+            saveData();
+            closeModal('deposit-modal');
+            renderAll();
+        }
+
+        // ==========================================
+        // 7. EDIT & DELETE TRANSACTION
+        // ==========================================
+        function openEditTransaction(id) {
+            const tx = transactions.find(t => t.id === id);
+            if (!tx) return;
+
+            if (tx.type === 'deposit') {
+                document.getElementById('deposit-modal-title').innerHTML = `<i data-lucide="pencil" class="w-5 h-5"></i><span>แก้ไขยอดรับโอนเงิน</span>`;
+                document.getElementById('edit-deposit-id').value = tx.id;
+                document.getElementById('deposit-date').value = tx.date;
+                document.getElementById('deposit-amount').value = tx.amount;
+                document.getElementById('deposit-note').value = tx.note || '';
+                openModal('deposit-modal');
+            } else {
+                document.getElementById('order-modal-title').innerHTML = `<i data-lucide="pencil" class="w-5 h-5"></i><span>แก้ไขรายการส่งปิ่นโต</span>`;
+                document.getElementById('edit-order-id').value = tx.id;
+                document.getElementById('order-date').value = tx.date;
+                document.getElementById('order-note').value = tx.note || '';
+
+                const container = document.getElementById('order-items-container');
+                container.innerHTML = '';
+                (tx.items || []).forEach(item => {
+                    addOrderItemRow(item.name, item.qty, item.price);
+                });
+
+                updateOrderTotalPreview();
+                openModal('order-modal');
+            }
+            lucide.createIcons();
+        }
+
+        function confirmDeleteTransaction(id) {
+            showConfirm(
+                'ยืนยันการลบรายการนี้?',
+                'เมื่อลบแล้วระบบจะคำนวณยอดเงินคงเหลือของคุณเรเชลใหม่ทันที',
+                () => {
+                    transactions = transactions.filter(t => t.id !== id);
+                    saveData();
+                    renderAll();
+                    showToast('ลบรายการเรียบร้อยแล้ว');
+                }
+            );
+        }
+
+        // ==========================================
+        // 8. REPORT & TABLE GENERATOR (ALL vs DAILY)
+        // ==========================================
+        function openReportModal() {
+            const sorted = getSortedTransactions();
+            const orderDates = [...new Set(sorted.filter(t => t.type === 'order').map(t => t.date))];
+            const allDates = [...new Set(sorted.map(t => t.date))];
+            const availableDates = orderDates.length > 0 ? orderDates : allDates;
+
+            const selectEl = document.getElementById('report-target-date');
+            selectEl.innerHTML = availableDates.reverse().map(d =>
+                `<option value="${d}">${formatThaiDate(d)}</option>`
+            ).join('');
+
+            renderReport();
+            openModal('report-modal');
+        }
+
+        function renderReport() {
+            const mode = document.querySelector('input[name="report-mode"]:checked').value;
+            const targetDate = document.getElementById('report-target-date').value;
+            const dateSelectorBox = document.getElementById('daily-date-selector-box');
+
+            document.getElementById('mode-all-label').classList.toggle('border-emerald-500', mode === 'all');
+            document.getElementById('mode-all-label').classList.toggle('bg-emerald-50/40', mode === 'all');
+            document.getElementById('mode-daily-label').classList.toggle('border-emerald-500', mode === 'daily');
+            document.getElementById('mode-daily-label').classList.toggle('bg-emerald-50/40', mode === 'daily');
+
+            if (mode === 'daily') {
+                dateSelectorBox.classList.remove('hidden');
+            } else {
+                dateSelectorBox.classList.add('hidden');
+            }
+
+            const sorted = getSortedTransactions();
+            const tbody = document.getElementById('report-table-body');
+            const tfoot = document.getElementById('report-table-foot');
+
+            let rowsHtml = '';
+            let footHtml = '';
+            let lineText = '';
+
+            if (mode === 'all') {
+                let runningBal = 0;
+                let totalDep = 0;
+                let totalExp = 0;
+
+                lineText += `📋 สรุปรายการปิ่นโต คุณเรเชล (ทั้งหมด)\n`;
+                lineText += `━━━━━━━━━━━━━━━━━━━━\n`;
+
+                sorted.forEach(tx => {
+                    const amt = getTransactionAmount(tx);
+                    const dateStr = formatThaiDate(tx.date);
+
+                    if (tx.type === 'deposit') {
+                        runningBal += amt;
+                        totalDep += amt;
+
+                        rowsHtml += `
+                            <tr class="bg-blue-50/40">
+                                <td class="py-2.5 px-3.5 whitespace-nowrap font-medium text-slate-700">${dateStr}</td>
+                                <td class="py-2.5 px-3.5 font-semibold text-blue-700">รับโอนเงิน ${tx.note ? `<span class="font-normal text-xs text-slate-500">(${escapeHtml(tx.note)})</span>` : ''}</td>
+                                <td class="py-2.5 px-3.5 text-right font-semibold text-blue-600">+${formatCurrency(amt)}</td>
+                                <td class="py-2.5 px-3.5 text-right text-slate-400">-</td>
+                                <td class="py-2.5 px-3.5 text-right font-bold text-slate-800">${formatCurrency(runningBal)}</td>
+                            </tr>
+                        `;
+
+                        lineText += `📅 ${dateStr} | 💰 รับโอน +${formatCurrency(amt)} บ. (คงเหลือ ${formatCurrency(runningBal)} บ.)\n`;
+                    } else {
+                        runningBal -= amt;
+                        totalExp += amt;
+
+                        const itemDescHtml = tx.items.map(i => `${escapeHtml(i.name)}${i.qty > 1 ? ` x${i.qty}` : ''} (${formatCurrency(i.qty * i.price)})`).join('<br>');
+                        const itemDescLine = tx.items.map(i => `  - ${i.name}${i.qty > 1 ? ` x${i.qty}` : ''} = ${formatCurrency(i.qty * i.price)} บ.`).join('\n');
+
+                        rowsHtml += `
+                            <tr>
+                                <td class="py-2.5 px-3.5 whitespace-nowrap font-medium text-slate-700 align-top">${dateStr}</td>
+                                <td class="py-2.5 px-3.5 text-slate-800">${itemDescHtml}</td>
+                                <td class="py-2.5 px-3.5 text-right text-slate-400 align-top">-</td>
+                                <td class="py-2.5 px-3.5 text-right font-semibold text-rose-600 align-top">-${formatCurrency(amt)}</td>
+                                <td class="py-2.5 px-3.5 text-right font-bold ${runningBal < 0 ? 'text-rose-600' : 'text-slate-800'} align-top">${formatCurrency(runningBal)}</td>
+                            </tr>
+                        `;
+
+                        lineText += `📅 ${dateStr} | ค่าอาหาร -${formatCurrency(amt)} บ.\n${itemDescLine}\n   ▸ คงเหลือ: ${formatCurrency(runningBal)} บ.\n`;
+                    }
+                });
+
+                footHtml = `
+                    <tr>
+                        <td colspan="2" class="py-3 px-3.5 text-right">รวมยอดสะสมทั้งหมด:</td>
+                        <td class="py-3 px-3.5 text-right text-blue-700">+${formatCurrency(totalDep)}</td>
+                        <td class="py-3 px-3.5 text-right text-rose-700">-${formatCurrency(totalExp)}</td>
+                        <td class="py-3 px-3.5 text-right text-base ${runningBal < 0 ? 'text-rose-600' : 'text-emerald-700'}">฿${formatCurrency(runningBal)}</td>
+                    </tr>
+                `;
+
+                lineText += `━━━━━━━━━━━━━━━━━━━━\n`;
+                lineText += `💵 ยอดโอนสะสม: ${formatCurrency(totalDep)} บาท\n`;
+                lineText += `🍱 ค่าปิ่นโตสะสม: ${formatCurrency(totalExp)} บาท\n`;
+                lineText += `✅ ยอดเงินคงเหลือสุทธิ: ${formatCurrency(runningBal)} บาท`;
+
+            } else {
+                let broughtForward = 0;
+                const dayTransactions = [];
+
+                sorted.forEach(tx => {
+                    const amt = getTransactionAmount(tx);
+                    if (tx.date < targetDate) {
+                        broughtForward += (tx.type === 'deposit' ? amt : -amt);
+                    } else if (tx.date === targetDate) {
+                        dayTransactions.push(tx);
+                    }
+                });
+
+                let runningBal = broughtForward;
+                let dayDep = 0;
+                let dayExp = 0;
+                const targetThaiDate = formatThaiDate(targetDate);
+
+                rowsHtml += `
+                    <tr class="bg-amber-50/60">
+                        <td class="py-2.5 px-3.5 whitespace-nowrap text-xs font-semibold text-amber-800">ก่อน ${targetThaiDate}</td>
+                        <td class="py-2.5 px-3.5 font-semibold text-amber-900">ยอดเงินยกมาสะสม</td>
+                        <td class="py-2.5 px-3.5 text-right text-slate-400">-</td>
+                        <td class="py-2.5 px-3.5 text-right text-slate-400">-</td>
+                        <td class="py-2.5 px-3.5 text-right font-bold ${runningBal < 0 ? 'text-rose-600' : 'text-slate-900'}">${formatCurrency(runningBal)}</td>
+                    </tr>
+                `;
+
+                lineText += `📋 สรุปยอดปิ่นโต คุณเรเชล (${targetThaiDate})\n`;
+                lineText += `━━━━━━━━━━━━━━━━━━━━\n`;
+                lineText += `💼 ยอดเงินยกมา: ${formatCurrency(broughtForward)} บาท\n`;
+
+                dayTransactions.forEach(tx => {
+                    const amt = getTransactionAmount(tx);
+                    if (tx.type === 'deposit') {
+                        runningBal += amt;
+                        dayDep += amt;
+
+                        rowsHtml += `
+                            <tr class="bg-blue-50/40">
+                                <td class="py-2.5 px-3.5 whitespace-nowrap font-medium text-slate-700">${targetThaiDate}</td>
+                                <td class="py-2.5 px-3.5 font-semibold text-blue-700">รับโอนเงินเพิ่ม ${tx.note ? `(${escapeHtml(tx.note)})` : ''}</td>
+                                <td class="py-2.5 px-3.5 text-right font-semibold text-blue-600">+${formatCurrency(amt)}</td>
+                                <td class="py-2.5 px-3.5 text-right text-slate-400">-</td>
+                                <td class="py-2.5 px-3.5 text-right font-bold text-slate-800">${formatCurrency(runningBal)}</td>
+                            </tr>
+                        `;
+                        lineText += `💰 รับโอนเพิ่ม (${targetThaiDate}): +${formatCurrency(amt)} บาท\n`;
+                    } else {
+                        runningBal -= amt;
+                        dayExp += amt;
+
+                        const itemDescHtml = tx.items.map(i => `${escapeHtml(i.name)}${i.qty > 1 ? ` x${i.qty}` : ''} (${formatCurrency(i.qty * i.price)})`).join('<br>');
+                        const itemDescLine = tx.items.map(i => `  - ${i.name}${i.qty > 1 ? ` x${i.qty}` : ''} = ${formatCurrency(i.qty * i.price)} บ.`).join('\n');
+
+                        rowsHtml += `
+                            <tr>
+                                <td class="py-2.5 px-3.5 whitespace-nowrap font-medium text-slate-700 align-top">${targetThaiDate}</td>
+                                <td class="py-2.5 px-3.5 text-slate-800">${itemDescHtml}</td>
+                                <td class="py-2.5 px-3.5 text-right text-slate-400 align-top">-</td>
+                                <td class="py-2.5 px-3.5 text-right font-semibold text-rose-600 align-top">-${formatCurrency(amt)}</td>
+                                <td class="py-2.5 px-3.5 text-right font-bold ${runningBal < 0 ? 'text-rose-600' : 'text-slate-800'} align-top">${formatCurrency(runningBal)}</td>
+                            </tr>
+                        `;
+                        lineText += `🍱 รายการวันที่ ${targetThaiDate}:\n${itemDescLine}\n   รวมค่าอาหารวันนี้: -${formatCurrency(amt)} บาท\n`;
+                    }
+                });
+
+                footHtml = `
+                    <tr>
+                        <td colspan="2" class="py-3 px-3.5 text-right">สรุปยอด ณ วันที่ ${targetThaiDate}:</td>
+                        <td class="py-3 px-3.5 text-right text-blue-700">${dayDep > 0 ? '+' + formatCurrency(dayDep) : '-'}</td>
+                        <td class="py-3 px-3.5 text-right text-rose-700">${dayExp > 0 ? '-' + formatCurrency(dayExp) : '-'}</td>
+                        <td class="py-3 px-3.5 text-right text-base ${runningBal < 0 ? 'text-rose-600' : 'text-emerald-700'}">฿${formatCurrency(runningBal)}</td>
+                    </tr>
+                `;
+
+                lineText += `━━━━━━━━━━━━━━━━━━━━\n`;
+                lineText += `✅ ยอดเงินคงเหลือสุทธิ: ${formatCurrency(runningBal)} บาท`;
+            }
+
+            tbody.innerHTML = rowsHtml;
+            tfoot.innerHTML = footHtml;
+            document.getElementById('report-text-output').value = lineText;
+        }
+
+        function copyReportText() {
+            const textarea = document.getElementById('report-text-output');
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('คัดลอกข้อความเรียบร้อย พร้อมวางส่ง LINE!');
+            } catch (err) {
+                showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณากดคัดลอกในช่องข้อความ');
+            }
+        }
+
+        // ==========================================
+        // 9. MODAL, TOAST & SECURITY UTILS
+        // ==========================================
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        let confirmCallback = null;
+        function showConfirm(title, desc, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-desc').textContent = desc;
+            confirmCallback = onConfirm;
+            openModal('confirm-modal');
+        }
+
+        document.getElementById('confirm-yes-btn').addEventListener('click', () => {
+            closeModal('confirm-modal');
+            if (typeof confirmCallback === 'function') {
+                confirmCallback();
+                confirmCallback = null;
+            }
+        });
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2800);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Start App
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
