@@ -15,7 +15,6 @@
             font-family: 'Prompt', 'Inter', sans-serif;
             background-color: #f8fafc;
         }
-        /* Custom scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -43,20 +42,35 @@
 
     <!-- Top Navbar -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
                     <i data-lucide="utensils" class="w-5 h-5"></i>
                 </div>
                 <div>
-                    <h1 class="font-bold text-lg text-slate-900 leading-tight">ระบบปิ่นโตรายเดือน</h1>
-                    <p class="text-xs text-slate-500">บัญชีลูกค้า: คุณเรเชล</p>
+                    <h1 class="font-bold text-base sm:text-lg text-slate-900 leading-tight">ระบบปิ่นโตรายเดือน</h1>
+                    <p class="text-xs text-slate-500 flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+                        <span>บันทึกอัตโนมัติในเครื่อง</span>
+                    </p>
                 </div>
             </div>
-            <button onclick="resetToDefaultData()" class="text-xs text-slate-500 hover:text-emerald-600 flex items-center gap-1.5 px-3 py-2 rounded-lg hover:bg-slate-100 transition cursor-pointer" title="รีเซ็ตกลับเป็นข้อมูลตั้งต้น">
-                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                <span class="hidden sm:inline">รีเซ็ตข้อมูลตั้งต้น</span>
-            </button>
+
+            <!-- Backup / Restore / Reset Controls -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button onclick="exportBackupFile()" class="text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg transition cursor-pointer" title="ดาวน์โหลดไฟล์สำรองข้อมูลเก็บไว้">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span>เซฟสำรอง</span>
+                </button>
+                <label class="text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg transition cursor-pointer" title="นำเข้าไฟล์สำรองข้อมูลที่เคยเซฟไว้">
+                    <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                    <span>กู้คืนข้อมูล</span>
+                    <input type="file" id="import-file-input" accept=".json" onchange="importBackupFile(event)" class="hidden">
+                </label>
+                <button onclick="resetToDefaultData()" class="text-xs text-slate-500 hover:text-rose-600 flex items-center gap-1 px-2 py-2 rounded-lg hover:bg-slate-100 transition cursor-pointer" title="รีเซ็ตกลับเป็นข้อมูลตั้งต้น">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
         </div>
     </header>
 
@@ -135,7 +149,7 @@
             <div class="p-4 sm:p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <h3 class="font-bold text-lg text-slate-900">ประวัติรายการทั้งหมด</h3>
-                    <p class="text-xs text-slate-500">เรียงตามลำดับวันที่ (กดปุ่มดินสอเพื่อแก้ไขรายการย้อนหลังได้)</p>
+                    <p class="text-xs text-slate-500">ระบบเซฟข้อมูลลงเครื่องอัตโนมัติทุกครั้งที่เพิ่ม/แก้ไข (กด "เซฟสำรอง" ด้านบนเพื่อเก็บไฟล์กันหาย)</p>
                 </div>
                 <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl self-start sm:self-auto">
                     <button onclick="setFilter('all')" id="filter-all" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-800 shadow-sm transition cursor-pointer">ทั้งหมด</button>
@@ -168,13 +182,11 @@
             <form id="order-form" onsubmit="handleSaveOrder(event)" class="p-6 space-y-5">
                 <input type="hidden" id="edit-order-id" value="">
 
-                <!-- Date Picker -->
                 <div>
                     <label class="block text-sm font-medium text-slate-700 mb-1.5">วันที่จัดส่ง</label>
                     <input type="date" id="order-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-slate-800">
                 </div>
 
-                <!-- Food Items Container -->
                 <div>
                     <div class="flex items-center justify-between mb-2">
                         <label class="block text-sm font-medium text-slate-700">รายการอาหาร</label>
@@ -189,19 +201,16 @@
                     </button>
                 </div>
 
-                <!-- Note -->
                 <div>
                     <label class="block text-sm font-medium text-slate-700 mb-1.5">หมายเหตุ (ถ้ามี)</label>
                     <input type="text" id="order-note" placeholder="เช่น ส่งช่วงเช้า, เพิ่มข้าวเปล่า..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm">
                 </div>
 
-                <!-- Live Total Preview -->
                 <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex items-center justify-between">
                     <span class="text-sm font-medium text-slate-600">ยอดรวมค่าอาหารมื้อนี้:</span>
                     <span id="order-total-preview" class="text-2xl font-bold text-rose-600">฿0</span>
                 </div>
 
-                <!-- Buttons -->
                 <div class="flex items-center gap-3 pt-2">
                     <button type="button" onclick="closeModal('order-modal')" class="flex-1 py-3 px-4 rounded-xl border border-slate-300 text-slate-700 font-medium hover:bg-slate-50 transition cursor-pointer">ยกเลิก</button>
                     <button type="submit" class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-sm transition cursor-pointer">บันทึกรายการ</button>
@@ -263,7 +272,6 @@
             </div>
 
             <div class="p-5 sm:p-6 space-y-5">
-                <!-- Mode Selection Controls -->
                 <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
                     <label class="block text-sm font-semibold text-slate-800">เลือกรูปแบบการแจ้งยอด:</label>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -283,16 +291,13 @@
                         </label>
                     </div>
 
-                    <!-- Date selector for Daily mode -->
                     <div id="daily-date-selector-box" class="hidden pt-2 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <label class="text-xs font-medium text-slate-700">เลือกวันที่ต้องการแจ้งรายการ:</label>
                         <select id="report-target-date" onchange="renderReport()" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500">
-                            <!-- Populated dynamically -->
                         </select>
                     </div>
                 </div>
 
-                <!-- Visual Table Preview (For Screenshot) -->
                 <div>
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">ตารางสรุปรายการ (สามารถแคปภาพส่งลูกค้าได้)</span>
@@ -310,22 +315,18 @@
                                 </tr>
                             </thead>
                             <tbody id="report-table-body" class="divide-y divide-slate-200 bg-white">
-                                <!-- Populated dynamically -->
                             </tbody>
                             <tfoot id="report-table-foot" class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300">
-                                <!-- Populated dynamically -->
                             </tfoot>
                         </table>
                     </div>
                 </div>
 
-                <!-- Text Preview for LINE Copy -->
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">ข้อความสำหรับคัดลอกส่ง LINE / แชท</label>
                     <textarea id="report-text-output" rows="6" readonly class="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-mono text-slate-700 focus:outline-none"></textarea>
                 </div>
 
-                <!-- Copy Button -->
                 <div class="flex items-center justify-end gap-3">
                     <button onclick="closeModal('report-modal')" class="py-2.5 px-5 rounded-xl border border-slate-300 text-slate-700 font-medium hover:bg-slate-50 transition cursor-pointer">ปิดหน้าต่าง</button>
                     <button onclick="copyReportText()" class="py-2.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-sm flex items-center gap-2 transition cursor-pointer">
@@ -347,10 +348,10 @@
     <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 text-center fade-in">
             <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4">
-                <i data-lucide="trash-2" class="w-6 h-6"></i>
+                <i data-lucide="alert-circle" class="w-6 h-6"></i>
             </div>
-            <h4 id="confirm-title" class="font-bold text-lg text-slate-900">ยืนยันการลบรายการ?</h4>
-            <p id="confirm-desc" class="text-sm text-slate-500 mt-1">รายการนี้จะถูกลบออกและคำนวณยอดคงเหลือใหม่ทันที</p>
+            <h4 id="confirm-title" class="font-bold text-lg text-slate-900">ยืนยันการทำรายการ?</h4>
+            <p id="confirm-desc" class="text-sm text-slate-500 mt-1">ข้อมูลจะถูกอัปเดตและบันทึกอัตโนมัติ</p>
             <div class="flex items-center gap-3 mt-6">
                 <button onclick="closeModal('confirm-modal')" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 font-medium hover:bg-slate-50 transition cursor-pointer">ยกเลิก</button>
                 <button id="confirm-yes-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-medium transition cursor-pointer">ยืนยัน</button>
@@ -361,84 +362,26 @@
     <script>
         // ==========================================
         // 1. INITIAL DATA (ข้อมูลตั้งต้นของคุณเรเชล)
-        // พ.ศ. 2569 = ค.ศ. 2026
         // ==========================================
         const STORAGE_KEY = 'rachel_tiffin_transactions_v2';
 
         const DEFAULT_TRANSACTIONS = [
-            {
-                id: 'tx-1',
-                type: 'deposit',
-                date: '2026-11-30',
-                amount: 600,
-                note: 'ยอดโอนล่วงหน้า (30 พ.ย. 69)'
-            },
-            {
-                id: 'tx-2',
-                type: 'order',
-                date: '2026-11-30',
-                items: [
-                    { name: 'ข้าวต้มหมูสับกุ้ง', qty: 1, price: 100 }
-                ],
-                note: ''
-            },
-            {
-                id: 'tx-3',
-                type: 'order',
-                date: '2026-12-01',
-                items: [
-                    { name: 'ข้าวต้มหมูสับกุ้ง', qty: 1, price: 100 },
-                    { name: 'กะเพรากุ้งหมึก', qty: 1, price: 100 }
-                ],
-                note: ''
-            },
-            {
-                id: 'tx-4',
-                type: 'deposit',
-                date: '2026-12-02',
-                amount: 1800,
-                note: 'ยอดโอนเพิ่มเติม (2 ธ.ค. 69)'
-            },
-            {
-                id: 'tx-5',
-                type: 'order',
-                date: '2026-12-02',
-                items: [
-                    { name: 'ต้มจืดเต้าหู้หมูสับ', qty: 1, price: 100 }
-                ],
-                note: ''
-            },
-            {
-                id: 'tx-6',
-                type: 'order',
-                date: '2026-12-03',
-                items: [
-                    { name: 'ต้มยำกุ้งปลาหมึกน้ำข้น', qty: 1, price: 100 }
-                ],
-                note: ''
-            },
-            {
-                id: 'tx-7',
-                type: 'order',
-                date: '2026-12-04',
-                items: [
-                    { name: 'ต้มยำกุ้งปลาหมึกน้ำใส', qty: 1, price: 100 },
-                    { name: 'คะน้ากุ้ง', qty: 1, price: 100 }
-                ],
-                note: ''
-            }
+            { id: 'tx-1', type: 'deposit', date: '2026-11-30', amount: 600, note: 'ยอดโอนล่วงหน้า (30 พ.ย. 69)' },
+            { id: 'tx-2', type: 'order', date: '2026-11-30', items: [{ name: 'ข้าวต้มหมูสับกุ้ง', qty: 1, price: 100 }], note: '' },
+            { id: 'tx-3', type: 'order', date: '2026-12-01', items: [{ name: 'ข้าวต้มหมูสับกุ้ง', qty: 1, price: 100 }, { name: 'กะเพรากุ้งหมึก', qty: 1, price: 100 }], note: '' },
+            { id: 'tx-4', type: 'deposit', date: '2026-12-02', amount: 1800, note: 'ยอดโอนเพิ่มเติม (2 ธ.ค. 69)' },
+            { id: 'tx-5', type: 'order', date: '2026-12-02', items: [{ name: 'ต้มจืดเต้าหู้หมูสับ', qty: 1, price: 100 }], note: '' },
+            { id: 'tx-6', type: 'order', date: '2026-12-03', items: [{ name: 'ต้มยำกุ้งปลาหมึกน้ำข้น', qty: 1, price: 100 }], note: '' },
+            { id: 'tx-7', type: 'order', date: '2026-12-04', items: [{ name: 'ต้มยำกุ้งปลาหมึกน้ำใส', qty: 1, price: 100 }, { name: 'คะน้ากุ้ง', qty: 1, price: 100 }], note: '' }
         ];
 
         let transactions = [];
         let currentFilter = 'all';
 
         // ==========================================
-        // 2. HELPER FUNCTIONS (วันที่ & ตัวเลข)
+        // 2. HELPER FUNCTIONS
         // ==========================================
-        const THAI_MONTHS = [
-            'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
-            'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'
-        ];
+        const THAI_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 
         function formatThaiDate(isoDateStr) {
             if (!isoDateStr) return '-';
@@ -458,27 +401,20 @@
         }
 
         function getTransactionAmount(tx) {
-            if (tx.type === 'deposit') {
-                return Number(tx.amount) || 0;
-            }
+            if (tx.type === 'deposit') return Number(tx.amount) || 0;
             return (tx.items || []).reduce((sum, item) => sum + ((Number(item.qty) || 0) * (Number(item.price) || 0)), 0);
         }
 
-        // เรียงตามวันที่จากเก่าไปใหม่ (ถ้าวันเดียวกัน ให้ยอดรับโอนขึ้นก่อนค่าอาหาร)
         function getSortedTransactions() {
             return [...transactions].sort((a, b) => {
-                if (a.date !== b.date) {
-                    return a.date.localeCompare(b.date);
-                }
-                if (a.type !== b.type) {
-                    return a.type === 'deposit' ? -1 : 1;
-                }
+                if (a.date !== b.date) return a.date.localeCompare(b.date);
+                if (a.type !== b.type) return a.type === 'deposit' ? -1 : 1;
                 return a.id.localeCompare(b.id);
             });
         }
 
         // ==========================================
-        // 3. STORAGE & INITIALIZATION
+        // 3. AUTO-SAVE & BACKUP / RESTORE SYSTEM
         // ==========================================
         function loadData() {
             try {
@@ -502,6 +438,63 @@
             }
         }
 
+        // ดาวน์โหลดไฟล์สำรองข้อมูล (.json)
+        function exportBackupFile() {
+            const backupPayload = {
+                customer: 'คุณเรเชล',
+                exportedAt: new Date().toISOString(),
+                transactions: transactions
+            };
+            const dataStr = JSON.stringify(backupPayload, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `pinto_rachel_backup_${getTodayISO()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast('ดาวน์โหลดไฟล์สำรองข้อมูลแล้ว! (เก็บไฟล์นี้ไว้ในเครื่องหรือส่งเข้า LINE ตัวเองได้เลย)');
+        }
+
+        // นำเข้าไฟล์สำรองข้อมูล (.json)
+        function importBackupFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const importedTx = Array.isArray(parsed) ? parsed : parsed.transactions;
+
+                    if (!Array.isArray(importedTx)) {
+                        showToast('ไฟล์ไม่ถูกต้อง กรุณาเลือกไฟล์สำรองของระบบนี้');
+                        return;
+                    }
+
+                    showConfirm(
+                        'กู้คืนข้อมูลจากไฟล์สำรอง?',
+                        `พบข้อมูลทั้งหมด ${importedTx.length} รายการ ข้อมูลปัจจุบันจะถูกแทนที่ด้วยข้อมูลจากไฟล์นี้`,
+                        () => {
+                            transactions = importedTx;
+                            saveData();
+                            renderAll();
+                            showToast('กู้คืนข้อมูลเรียบร้อยแล้ว!');
+                        }
+                    );
+                } catch (err) {
+                    showToast('ไม่สามารถอ่านไฟล์ได้ กรุณาตรวจสอบไฟล์อีกครั้ง');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
         function resetToDefaultData() {
             showConfirm(
                 'รีเซ็ตเป็นข้อมูลตั้งต้น?',
@@ -520,17 +513,13 @@
         // ==========================================
         function renderAll() {
             const sorted = getSortedTransactions();
-
             let totalDeposits = 0;
             let totalExpenses = 0;
 
             const enriched = sorted.map(tx => {
                 const amt = getTransactionAmount(tx);
-                if (tx.type === 'deposit') {
-                    totalDeposits += amt;
-                } else {
-                    totalExpenses += amt;
-                }
+                if (tx.type === 'deposit') totalDeposits += amt;
+                else totalExpenses += amt;
                 return {
                     ...tx,
                     computedAmount: amt,
@@ -540,14 +529,12 @@
 
             const netBalance = totalDeposits - totalExpenses;
 
-            // Update Summary Header
             document.getElementById('summary-deposits').textContent = `฿${formatCurrency(totalDeposits)}`;
             document.getElementById('summary-expenses').textContent = `฿${formatCurrency(totalExpenses)}`;
 
             const balanceEl = document.getElementById('summary-balance');
             balanceEl.textContent = `${netBalance < 0 ? '-' : ''}฿${formatCurrency(Math.abs(netBalance))}`;
 
-            // Alert Banner Logic
             const alertBox = document.getElementById('balance-alert');
             const alertTitle = document.getElementById('balance-alert-title');
             const alertDesc = document.getElementById('balance-alert-desc');
@@ -566,7 +553,6 @@
                 alertBox.classList.add('hidden');
             }
 
-            // Render Transaction History List (แสดงล่าสุดอยู่บนสุด)
             const listContainer = document.getElementById('transaction-list');
             const filtered = [...enriched].reverse().filter(tx => {
                 if (currentFilter === 'all') return true;
@@ -574,11 +560,7 @@
             });
 
             if (filtered.length === 0) {
-                listContainer.innerHTML = `
-                    <div class="p-10 text-center text-slate-400">
-                        <p class="text-sm">ยังไม่มีรายการในหมวดหมู่นี้</p>
-                    </div>
-                `;
+                listContainer.innerHTML = `<div class="p-10 text-center text-slate-400"><p class="text-sm">ยังไม่มีรายการในหมวดหมู่นี้</p></div>`;
             } else {
                 listContainer.innerHTML = filtered.map(tx => {
                     const isDeposit = tx.type === 'deposit';
@@ -760,9 +742,7 @@
                 const name = row.querySelector('.item-name-input').value.trim();
                 const qty = Number(row.querySelector('.item-qty-input').value) || 1;
                 const price = Number(row.querySelector('.item-price-input').value) || 0;
-                if (name) {
-                    items.push({ name, qty, price });
-                }
+                if (name) items.push({ name, qty, price });
             });
 
             if (items.length === 0) {
@@ -772,19 +752,11 @@
 
             if (editId) {
                 const idx = transactions.findIndex(t => t.id === editId);
-                if (idx !== -1) {
-                    transactions[idx] = { ...transactions[idx], date, items, note };
-                }
-                showToast('แก้ไขรายการอาหารเรียบร้อยแล้ว');
+                if (idx !== -1) transactions[idx] = { ...transactions[idx], date, items, note };
+                showToast('แก้ไขและบันทึกข้อมูลอัตโนมัติแล้ว');
             } else {
-                transactions.push({
-                    id: 'tx-' + Date.now(),
-                    type: 'order',
-                    date,
-                    items,
-                    note
-                });
-                showToast('บันทึกรายการส่งปิ่นโตเรียบร้อยแล้ว');
+                transactions.push({ id: 'tx-' + Date.now(), type: 'order', date, items, note });
+                showToast('บันทึกและเซฟข้อมูลอัตโนมัติแล้ว');
             }
 
             saveData();
@@ -819,19 +791,11 @@
 
             if (editId) {
                 const idx = transactions.findIndex(t => t.id === editId);
-                if (idx !== -1) {
-                    transactions[idx] = { ...transactions[idx], date, amount, note };
-                }
-                showToast('แก้ไขยอดรับโอนเรียบร้อยแล้ว');
+                if (idx !== -1) transactions[idx] = { ...transactions[idx], date, amount, note };
+                showToast('แก้ไขและบันทึกข้อมูลอัตโนมัติแล้ว');
             } else {
-                transactions.push({
-                    id: 'tx-' + Date.now(),
-                    type: 'deposit',
-                    date,
-                    amount,
-                    note
-                });
-                showToast('บันทึกยอดรับโอนเรียบร้อยแล้ว');
+                transactions.push({ id: 'tx-' + Date.now(), type: 'deposit', date, amount, note });
+                showToast('บันทึกยอดโอนและเซฟอัตโนมัติแล้ว');
             }
 
             saveData();
@@ -885,7 +849,7 @@
         }
 
         // ==========================================
-        // 8. REPORT & TABLE GENERATOR (ALL vs DAILY)
+        // 8. REPORT & TABLE GENERATOR
         // ==========================================
         function openReportModal() {
             const sorted = getSortedTransactions();
@@ -912,11 +876,8 @@
             document.getElementById('mode-daily-label').classList.toggle('border-emerald-500', mode === 'daily');
             document.getElementById('mode-daily-label').classList.toggle('bg-emerald-50/40', mode === 'daily');
 
-            if (mode === 'daily') {
-                dateSelectorBox.classList.remove('hidden');
-            } else {
-                dateSelectorBox.classList.add('hidden');
-            }
+            if (mode === 'daily') dateSelectorBox.classList.remove('hidden');
+            else dateSelectorBox.classList.add('hidden');
 
             const sorted = getSortedTransactions();
             const tbody = document.getElementById('report-table-body');
@@ -951,7 +912,6 @@
                                 <td class="py-2.5 px-3.5 text-right font-bold text-slate-800">${formatCurrency(runningBal)}</td>
                             </tr>
                         `;
-
                         lineText += `📅 ${dateStr} | 💰 รับโอน +${formatCurrency(amt)} บ. (คงเหลือ ${formatCurrency(runningBal)} บ.)\n`;
                     } else {
                         runningBal -= amt;
@@ -969,7 +929,6 @@
                                 <td class="py-2.5 px-3.5 text-right font-bold ${runningBal < 0 ? 'text-rose-600' : 'text-slate-800'} align-top">${formatCurrency(runningBal)}</td>
                             </tr>
                         `;
-
                         lineText += `📅 ${dateStr} | ค่าอาหาร -${formatCurrency(amt)} บ.\n${itemDescLine}\n   ▸ คงเหลือ: ${formatCurrency(runningBal)} บ.\n`;
                     }
                 });
@@ -994,11 +953,8 @@
 
                 sorted.forEach(tx => {
                     const amt = getTransactionAmount(tx);
-                    if (tx.date < targetDate) {
-                        broughtForward += (tx.type === 'deposit' ? amt : -amt);
-                    } else if (tx.date === targetDate) {
-                        dayTransactions.push(tx);
-                    }
+                    if (tx.date < targetDate) broughtForward += (tx.type === 'deposit' ? amt : -amt);
+                    else if (tx.date === targetDate) dayTransactions.push(tx);
                 });
 
                 let runningBal = broughtForward;
@@ -1089,13 +1045,8 @@
         // ==========================================
         // 9. MODAL, TOAST & SECURITY UTILS
         // ==========================================
-        function openModal(id) {
-            document.getElementById(id).classList.remove('hidden');
-        }
-
-        function closeModal(id) {
-            document.getElementById(id).classList.add('hidden');
-        }
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
         let confirmCallback = null;
         function showConfirm(title, desc, onConfirm) {
@@ -1121,7 +1072,7 @@
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => {
                 toast.classList.add('opacity-0', 'translate-y-4');
-            }, 2800);
+            }, 3200);
         }
 
         function escapeHtml(str) {
@@ -1134,7 +1085,6 @@
                 .replace(/'/g, '&#039;');
         }
 
-        // Start App
         window.addEventListener('DOMContentLoaded', () => {
             loadData();
             renderAll();
