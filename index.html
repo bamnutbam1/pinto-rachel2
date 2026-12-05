@@ -77,6 +77,31 @@
     <!-- Main Container -->
     <main class="max-w-4xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
 
+        <!-- File Selector & File Management Bar -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3 flex-1 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                    <i data-lucide="folder-open" class="w-5 h-5"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <label for="file-selector" class="block text-xs font-medium text-slate-500 mb-1">เลือกชื่อไฟล์ที่ต้องการเปิด / แก้ไข:</label>
+                    <select id="file-selector" onchange="switchFile(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-white text-sm font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition cursor-pointer">
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 pt-1 sm:pt-4">
+                <button onclick="openFileModal()" class="flex-1 sm:flex-none text-xs sm:text-sm font-medium bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2.5 rounded-xl shadow-sm flex items-center justify-center gap-1.5 transition cursor-pointer">
+                    <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+                    <span>ตั้งชื่อไฟล์ / สร้างใหม่</span>
+                </button>
+                <button onclick="confirmDeleteCurrentFile()" class="text-xs sm:text-sm font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-2.5 rounded-xl flex items-center justify-center gap-1 transition cursor-pointer" title="ลบไฟล์ที่เปิดอยู่">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">ลบไฟล์นี้</span>
+                </button>
+            </div>
+        </section>
+
         <!-- Customer Profile & Summary Card -->
         <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
             <div class="p-5 sm:p-6 bg-gradient-to-br from-emerald-600 to-teal-700 text-white">
@@ -86,9 +111,9 @@
                             ร
                         </div>
                         <div>
-                            <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-2 flex-wrap">
                                 <h2 class="text-2xl font-bold">คุณเรเชล</h2>
-                                <span class="text-xs bg-white/20 px-2.5 py-0.5 rounded-full font-medium">ลูกค้าประจำ</span>
+                                <span id="active-file-badge" class="text-xs bg-white/20 px-2.5 py-0.5 rounded-full font-medium">คุณเรเชล (ธ.ค. 69)</span>
                             </div>
                             <p class="text-emerald-100 text-sm mt-0.5">สรุปยอดเงินโอนล่วงหน้า & ค่าปิ่นโตรายวัน</p>
                         </div>
@@ -338,6 +363,58 @@
         </div>
     </div>
 
+    <!-- ==================== MODAL 4: FILE MANAGER (SAVE AS / NEW / RENAME) ==================== -->
+    <div id="file-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden fade-in">
+            <div class="px-6 py-4 bg-slate-800 text-white flex items-center justify-between">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <i data-lucide="folder-plus" class="w-5 h-5 text-amber-400"></i>
+                    <span>จัดการชื่อไฟล์ข้อมูล</span>
+                </h3>
+                <button onclick="closeModal('file-modal')" class="p-1.5 rounded-lg hover:bg-white/20 transition cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="file-form" onsubmit="handleFileAction(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">ระบุชื่อไฟล์ที่ต้องการ</label>
+                    <input type="text" id="file-name-input" required placeholder="เช่น คุณเรเชล ม.ค. 70 หรือ รอบที่ 2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-slate-800 font-medium">
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-slate-700">เลือกรูปแบบการทำงาน:</label>
+                    <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-emerald-500 cursor-pointer transition bg-slate-50/50">
+                        <input type="radio" name="file-action" value="new_blank" checked class="mt-1 accent-emerald-600">
+                        <div>
+                            <p class="text-sm font-semibold text-slate-800">สร้างไฟล์ใหม่ (เริ่มรายการว่าง)</p>
+                            <p class="text-xs text-slate-500">เปิดไฟล์ชื่อใหม่เพื่อเริ่มจดรอบใหม่ตั้งแต่ศูนย์</p>
+                        </div>
+                    </label>
+                    <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-emerald-500 cursor-pointer transition bg-slate-50/50">
+                        <input type="radio" name="file-action" value="save_as" class="mt-1 accent-emerald-600">
+                        <div>
+                            <p class="text-sm font-semibold text-slate-800">บันทึกเป็นชื่อใหม่ (คัดลอกข้อมูลปัจจุบัน)</p>
+                            <p class="text-xs text-slate-500">เซฟรายการที่เปิดอยู่ตอนนี้เก็บแยกไว้อีกชื่อหนึ่ง</p>
+                        </div>
+                    </label>
+                    <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-emerald-500 cursor-pointer transition bg-slate-50/50">
+                        <input type="radio" name="file-action" value="rename" class="mt-1 accent-emerald-600">
+                        <div>
+                            <p class="text-sm font-semibold text-slate-800">เปลี่ยนชื่อไฟล์ที่เปิดอยู่ตอนนี้</p>
+                            <p class="text-xs text-slate-500">เปลี่ยนเฉพาะชื่อไฟล์เดิมโดยข้อมูลยังอยู่ครบ</p>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="flex items-center gap-3 pt-2">
+                    <button type="button" onclick="closeModal('file-modal')" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 font-medium hover:bg-slate-50 transition cursor-pointer">ยกเลิก</button>
+                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-sm transition cursor-pointer">ตกลง</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Custom Toast Notification -->
     <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-5 py-3 rounded-full shadow-lg text-sm font-medium flex items-center gap-2.5 z-50 transition-all duration-300 opacity-0 pointer-events-none translate-y-4">
         <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
@@ -361,9 +438,12 @@
 
     <script>
         // ==========================================
-        // 1. INITIAL DATA (ข้อมูลตั้งต้นของคุณเรเชล)
+        // 1. INITIAL DATA & FILE REGISTRY
         // ==========================================
-        const STORAGE_KEY = 'rachel_tiffin_transactions_v2';
+        const LEGACY_STORAGE_KEY = 'rachel_tiffin_transactions_v2';
+        const FILES_STORAGE_KEY = 'rachel_tiffin_files_v1';
+        const ACTIVE_FILE_KEY = 'rachel_tiffin_active_file_v1';
+        const DEFAULT_FILE_NAME = 'คุณเรเชล (ธ.ค. 69)';
 
         const DEFAULT_TRANSACTIONS = [
             { id: 'tx-1', type: 'deposit', date: '2026-11-30', amount: 600, note: 'ยอดโอนล่วงหน้า (30 พ.ย. 69)' },
@@ -375,72 +455,192 @@
             { id: 'tx-7', type: 'order', date: '2026-12-04', items: [{ name: 'ต้มยำกุ้งปลาหมึกน้ำใส', qty: 1, price: 100 }, { name: 'คะน้ากุ้ง', qty: 1, price: 100 }], note: '' }
         ];
 
+        let filesMap = {};
+        let currentFileName = DEFAULT_FILE_NAME;
         let transactions = [];
         let currentFilter = 'all';
 
         // ==========================================
         // 2. HELPER FUNCTIONS
         // ==========================================
-        const THAI_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-
-        function formatThaiDate(isoDateStr) {
-            if (!isoDateStr) return '-';
-            const [y, m, d] = isoDateStr.split('-').map(Number);
-            const thaiYearShort = (y + 543).toString().slice(-2);
-            return `${d} ${THAI_MONTHS[m - 1]} ${thaiYearShort}`;
-        }
-
-        function formatCurrency(num) {
-            return Number(num).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
-        }
-
-        function getTodayISO() {
-            const now = new Date();
-            const offset = now.getTimezoneOffset() * 60000;
-            return new Date(now - offset).toISOString().split('T')[0];
-        }
-
-        function getTransactionAmount(tx) {
-            if (tx.type === 'deposit') return Number(tx.amount) || 0;
-            return (tx.items || []).reduce((sum, item) => sum + ((Number(item.qty) || 0) * (Number(item.price) || 0)), 0);
-        }
-
-        function getSortedTransactions() {
-            return [...transactions].sort((a, b) => {
-                if (a.date !== b.date) return a.date.localeCompare(b.date);
-                if (a.type !== b.type) return a.type === 'deposit' ? -1 : 1;
-                return a.id.localeCompare(b.id);
-            });
-        }
-
-        // ==========================================
-        // 3. AUTO-SAVE & BACKUP / RESTORE SYSTEM
+        // 3. AUTO-SAVE, NAMED FILES & BACKUP SYSTEM
         // ==========================================
         function loadData() {
             try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) {
-                    transactions = JSON.parse(saved);
-                } else {
-                    transactions = JSON.parse(JSON.stringify(DEFAULT_TRANSACTIONS));
-                    saveData();
+                const savedFiles = localStorage.getItem(FILES_STORAGE_KEY);
+                if (savedFiles) {
+                    filesMap = JSON.parse(savedFiles);
                 }
+
+                // ถ้ายังไม่มีระบบไฟล์ ให้ดึงจากข้อมูลเดิม (ถ้ามี) หรือสร้างไฟล์ตั้งต้น
+                if (!filesMap || Object.keys(filesMap).length === 0) {
+                    let initialTx = JSON.parse(JSON.stringify(DEFAULT_TRANSACTIONS));
+                    const legacySaved = localStorage.getItem(LEGACY_STORAGE_KEY);
+                    if (legacySaved) {
+                        try {
+                            const parsedLegacy = JSON.parse(legacySaved);
+                            if (Array.isArray(parsedLegacy)) initialTx = parsedLegacy;
+                        } catch (_) {}
+                    }
+                    filesMap = {
+                        [DEFAULT_FILE_NAME]: {
+                            updatedAt: new Date().toISOString(),
+                            transactions: initialTx
+                        }
+                    };
+                }
+
+                const savedActive = localStorage.getItem(ACTIVE_FILE_KEY);
+                if (savedActive && filesMap[savedActive]) {
+                    currentFileName = savedActive;
+                } else {
+                    currentFileName = Object.keys(filesMap)[0];
+                }
+
+                transactions = filesMap[currentFileName].transactions || [];
+                saveData();
             } catch (e) {
-                transactions = JSON.parse(JSON.stringify(DEFAULT_TRANSACTIONS));
+                filesMap = {
+                    [DEFAULT_FILE_NAME]: {
+                        updatedAt: new Date().toISOString(),
+                        transactions: JSON.parse(JSON.stringify(DEFAULT_TRANSACTIONS))
+                    }
+                };
+                currentFileName = DEFAULT_FILE_NAME;
+                transactions = filesMap[currentFileName].transactions;
             }
         }
 
         function saveData() {
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+                filesMap[currentFileName] = {
+                    updatedAt: new Date().toISOString(),
+                    transactions: transactions
+                };
+                localStorage.setItem(FILES_STORAGE_KEY, JSON.stringify(filesMap));
+                localStorage.setItem(ACTIVE_FILE_KEY, currentFileName);
+                renderFileSelector();
             } catch (e) {
                 console.error('Save error:', e);
             }
         }
 
-        // ดาวน์โหลดไฟล์สำรองข้อมูล (.json)
+        function renderFileSelector() {
+            const selectEl = document.getElementById('file-selector');
+            const badgeEl = document.getElementById('active-file-badge');
+            const names = Object.keys(filesMap);
+
+            selectEl.innerHTML = names.map(name => {
+                const count = (filesMap[name].transactions || []).length;
+                const selected = name === currentFileName ? 'selected' : '';
+                return `<option value="${escapeHtml(name)}" ${selected}>📁 ${escapeHtml(name)} (${count} รายการ)</option>`;
+            }).join('');
+
+            if (badgeEl) {
+                badgeEl.textContent = currentFileName;
+            }
+        }
+
+        function switchFile(fileName) {
+            if (!filesMap[fileName]) return;
+            currentFileName = fileName;
+            transactions = filesMap[fileName].transactions || [];
+            localStorage.setItem(ACTIVE_FILE_KEY, currentFileName);
+            renderFileSelector();
+            renderAll();
+            showToast(`เปิดไฟล์ "${fileName}" พร้อมแก้ไขแล้ว`);
+        }
+
+        function openFileModal() {
+            document.getElementById('file-name-input').value = '';
+            document.querySelector('input[name="file-action"][value="new_blank"]').checked = true;
+            openModal('file-modal');
+            setTimeout(() => document.getElementById('file-name-input').focus(), 100);
+            lucide.createIcons();
+        }
+
+        function handleFileAction(e) {
+            e.preventDefault();
+            const newName = document.getElementById('file-name-input').value.trim();
+            const action = document.querySelector('input[name="file-action"]:checked').value;
+
+            if (!newName) {
+                showToast('กรุณากรอกชื่อไฟล์');
+                return;
+            }
+
+            if (action === 'rename') {
+                if (newName === currentFileName) {
+                    closeModal('file-modal');
+                    return;
+                }
+                if (filesMap[newName]) {
+                    showToast(`มีชื่อไฟล์ "${newName}" อยู่แล้ว กรุณาใช้ชื่ออื่น`);
+                    return;
+                }
+                const oldName = currentFileName;
+                filesMap[newName] = {
+                    updatedAt: new Date().toISOString(),
+                    transactions: transactions
+                };
+                delete filesMap[oldName];
+                currentFileName = newName;
+                saveData();
+                renderAll();
+                closeModal('file-modal');
+                showToast(`เปลี่ยนชื่อไฟล์เป็น "${newName}" เรียบร้อยแล้ว`);
+            } else if (action === 'save_as') {
+                if (filesMap[newName]) {
+                    showToast(`มีชื่อไฟล์ "${newName}" อยู่แล้ว กรุณาใช้ชื่ออื่น`);
+                    return;
+                }
+                const copiedTx = JSON.parse(JSON.stringify(transactions));
+                currentFileName = newName;
+                transactions = copiedTx;
+                saveData();
+                renderAll();
+                closeModal('file-modal');
+                showToast(`บันทึกเป็นไฟล์ใหม่ "${newName}" เรียบร้อยแล้ว`);
+            } else {
+                // new_blank
+                if (filesMap[newName]) {
+                    showToast(`มีชื่อไฟล์ "${newName}" อยู่แล้ว สามารถเลือกเปิดจากช่องด้านบนได้เลย`);
+                    return;
+                }
+                currentFileName = newName;
+                transactions = [];
+                saveData();
+                renderAll();
+                closeModal('file-modal');
+                showToast(`สร้างไฟล์ใหม่ "${newName}" พร้อมใช้งานแล้ว`);
+            }
+        }
+
+        function confirmDeleteCurrentFile() {
+            const allNames = Object.keys(filesMap);
+            if (allNames.length <= 1) {
+                showToast('ต้องมีไฟล์เก็บข้อมูลไว้อย่างน้อย 1 ไฟล์');
+                return;
+            }
+            showConfirm(
+                `ลบไฟล์ "${currentFileName}"?`,
+                'รายการอาหารและยอดโอนทั้งหมดในไฟล์นี้จะถูกลบออกจากเครื่องถาวร',
+                () => {
+                    const deletedName = currentFileName;
+                    delete filesMap[deletedName];
+                    currentFileName = Object.keys(filesMap)[0];
+                    transactions = filesMap[currentFileName].transactions || [];
+                    saveData();
+                    renderAll();
+                    showToast(`ลบไฟล์ "${deletedName}" เรียบร้อยแล้ว`);
+                }
+            );
+        }
+
+        // ดาวน์โหลดไฟล์สำรองข้อมูล (.json) โดยตั้งชื่อตามชื่อไฟล์ปัจจุบัน
         function exportBackupFile() {
             const backupPayload = {
+                fileName: currentFileName,
                 customer: 'คุณเรเชล',
                 exportedAt: new Date().toISOString(),
                 transactions: transactions
@@ -449,18 +649,19 @@
             const blob = new Blob([dataStr], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
 
+            const safeName = currentFileName.replace(/[\\/:*?"<>|]/g, '_');
             const a = document.createElement('a');
             a.href = url;
-            a.download = `pinto_rachel_backup_${getTodayISO()}.json`;
+            a.download = `${safeName}_${getTodayISO()}.json`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
 
-            showToast('ดาวน์โหลดไฟล์สำรองข้อมูลแล้ว! (เก็บไฟล์นี้ไว้ในเครื่องหรือส่งเข้า LINE ตัวเองได้เลย)');
+            showToast(`ดาวน์โหลดไฟล์สำรอง "${safeName}" เรียบร้อยแล้ว!`);
         }
 
-        // นำเข้าไฟล์สำรองข้อมูล (.json)
+        // นำเข้าไฟล์สำรองข้อมูล (.json) และเปิดขึ้นมาแก้ไขได้ทันที
         function importBackupFile(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -470,6 +671,7 @@
                 try {
                     const parsed = JSON.parse(e.target.result);
                     const importedTx = Array.isArray(parsed) ? parsed : parsed.transactions;
+                    const importedName = parsed.fileName || file.name.replace(/\.json$/i, '');
 
                     if (!Array.isArray(importedTx)) {
                         showToast('ไฟล์ไม่ถูกต้อง กรุณาเลือกไฟล์สำรองของระบบนี้');
@@ -477,13 +679,14 @@
                     }
 
                     showConfirm(
-                        'กู้คืนข้อมูลจากไฟล์สำรอง?',
-                        `พบข้อมูลทั้งหมด ${importedTx.length} รายการ ข้อมูลปัจจุบันจะถูกแทนที่ด้วยข้อมูลจากไฟล์นี้`,
+                        `นำเข้าไฟล์ "${importedName}"?`,
+                        `พบข้อมูล ${importedTx.length} รายการ ระบบจะเพิ่ม/อัปเดตไฟล์ชื่อนี้และเปิดขึ้นมาให้แก้ไขทันที`,
                         () => {
+                            currentFileName = importedName;
                             transactions = importedTx;
                             saveData();
                             renderAll();
-                            showToast('กู้คืนข้อมูลเรียบร้อยแล้ว!');
+                            showToast(`นำเข้าและเปิดไฟล์ "${importedName}" เรียบร้อยแล้ว!`);
                         }
                     );
                 } catch (err) {
@@ -497,8 +700,8 @@
 
         function resetToDefaultData() {
             showConfirm(
-                'รีเซ็ตเป็นข้อมูลตั้งต้น?',
-                'ข้อมูลทั้งหมดจะถูกคืนค่าเป็นรายการวันที่ 30 พ.ย. - 4 ธ.ค. 69 ตามที่ระบุไว้',
+                `รีเซ็ตไฟล์ "${currentFileName}" เป็นข้อมูลตั้งต้น?`,
+                'ข้อมูลในไฟล์นี้จะถูกคืนค่าเป็นรายการวันที่ 30 พ.ย. - 4 ธ.ค. 69',
                 () => {
                     transactions = JSON.parse(JSON.stringify(DEFAULT_TRANSACTIONS));
                     saveData();
@@ -871,6 +1074,11 @@
             const targetDate = document.getElementById('report-target-date').value;
             const dateSelectorBox = document.getElementById('daily-date-selector-box');
 
+            const reportBadge = document.getElementById('report-badge');
+            if (reportBadge) {
+                reportBadge.textContent = `ไฟล์: ${currentFileName}`;
+            }
+
             document.getElementById('mode-all-label').classList.toggle('border-emerald-500', mode === 'all');
             document.getElementById('mode-all-label').classList.toggle('bg-emerald-50/40', mode === 'all');
             document.getElementById('mode-daily-label').classList.toggle('border-emerald-500', mode === 'daily');
@@ -1087,6 +1295,7 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             loadData();
+            renderFileSelector();
             renderAll();
         });
     </script>
