@@ -463,6 +463,48 @@
         // ==========================================
         // 2. HELPER FUNCTIONS
         // ==========================================
+        const THAI_MONTHS = [
+            'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
+            'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'
+        ];
+
+        function formatThaiDate(isoDateStr) {
+            if (!isoDateStr) return '-';
+            const [y, m, d] = isoDateStr.split('-').map(Number);
+            const thaiYearShort = (y + 543).toString().slice(-2);
+            return `${d} ${THAI_MONTHS[m - 1]} ${thaiYearShort}`;
+        }
+
+        function formatCurrency(num) {
+            return Number(num).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+        }
+
+        function getTodayISO() {
+            const now = new Date();
+            const offset = now.getTimezoneOffset() * 60000;
+            return new Date(now - offset).toISOString().split('T')[0];
+        }
+
+        function getTransactionAmount(tx) {
+            if (tx.type === 'deposit') {
+                return Number(tx.amount) || 0;
+            }
+            return (tx.items || []).reduce((sum, item) => sum + ((Number(item.qty) || 0) * (Number(item.price) || 0)), 0);
+        }
+
+        function getSortedTransactions() {
+            return [...transactions].sort((a, b) => {
+                if (a.date !== b.date) {
+                    return a.date.localeCompare(b.date);
+                }
+                if (a.type !== b.type) {
+                    return a.type === 'deposit' ? -1 : 1;
+                }
+                return a.id.localeCompare(b.id);
+            });
+        }
+
+        // ==========================================
         // 3. AUTO-SAVE, NAMED FILES & BACKUP SYSTEM
         // ==========================================
         function loadData() {
